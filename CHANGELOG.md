@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2 — Ranked local tool discovery
+
+- Rank matching tool names, titles, descriptions and schema properties.
+- Add local Chinese/English intent aliases and English typo tolerance.
+- Correct compact-mode and authentication configuration documentation.
+- Add search regression tests.
+
 ## 0.2.1 — Runtime validation and optional capability routing fix
 
 - Skip unsupported resource/prompt catalog requests based on negotiated upstream capabilities.

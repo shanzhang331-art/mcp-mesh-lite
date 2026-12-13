@@ -5,7 +5,7 @@ Run the gateway with `node src/mesh.mjs --config /path/to/mesh.json`; append `--
 | Root property | Default / bounds | Meaning |
 |---|---|---|
 | `groups` | required; 1–32 | Logical tools/services; at most 64 replicas total |
-| `compact` | false | Advertise only `mesh_search`, `mesh_call`, `mesh_batch` |
+| `compact` | false | Advertise `mesh_search`, `mesh_call`, `mesh_batch` plus durable job tools when enabled |
 | `refreshSeconds` | 60; 1–3600 | On-demand tool catalog refresh interval |
 | `maxBatch` | 16; 1–64 | Maximum items in one batch |
 | `batchConcurrency` | 8; 1–36 | Per-batch execution concurrency |
@@ -34,7 +34,7 @@ Each group exposes tools as `group__original`. Very long names get a stable hash
 
 ## HTTP environment variables
 
-- `MESH_TOKEN`: bearer token for all HTTP requests, at least 24 characters. Required for non-loopback bind. Prefer a randomly generated 32-byte secret.
+- `MESH_TOKEN`: bearer token for all HTTP requests, at least 24 characters. Required for non-loopback bind unless tenant authentication is configured. Prefer a randomly generated 32-byte secret.
 - `MESH_ALLOWED_HOSTS`: comma-separated extra HTTP Host names (not URLs or wildcard patterns). The loopback names are accepted by default.
 - `MESH_ALLOWED_ORIGINS`: comma-separated exact allowed Origin header values. The default rejects any request with an Origin header. This does not enable CORS or browser cross-origin API access.
 
@@ -45,3 +45,7 @@ Example token generation: `node -e "console.log(require('node:crypto').randomByt
 ## Advanced configuration
 
 Set `stateDir` to a dedicated writable directory to enable persistent jobs. Use `tenants` instead of top-level `groups` to configure separate authenticated principals; see [advanced deployment](advanced.md). A state directory belongs to exactly one running gateway process. Never share it between concurrent replicas.
+
+## Search
+
+`mesh_search` ranks name, title, description and input property matches; it supports a small local Chinese/English intent dictionary, case/camel-case normalization, and one-edit English name typo tolerance. Empty queries return deterministic alphabetical results. Full-term matches receive an additional ranking bonus. No embeddings, remote APIs or model tokens are used by this search.

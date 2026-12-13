@@ -1,6 +1,6 @@
 {
   "name": "mcp-mesh-lite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Self-hosted MCP orchestration gateway with tenant isolation, persistent jobs and distributed workers",
@@ -13,8 +13,8 @@
   },
   "scripts": {
     "start": "node src/mesh.mjs",
-    "test": "node --test test/mesh.test.mjs test/vps.test.mjs test/advanced.test.mjs",
-    "check": "node --check src/mesh.mjs && node --check src/advanced.mjs && node --check src/sandbox.mjs",
+    "test": "node --test test/mesh.test.mjs test/vps.test.mjs test/advanced.test.mjs test/search.test.mjs",
+    "check": "node --check src/mesh.mjs && node --check src/advanced.mjs && node --check src/sandbox.mjs && node --check src/search.mjs",
     "benchmark": "node examples/benchmark.mjs"
   }
 }

@@ -7,9 +7,10 @@ import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { buildGateway } from './advanced.mjs';
+import { rankTools } from './search.mjs';
 const MODERN = '2026-07-28', LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const VERSIONS = [MODERN, ...LEGACY], PREFIX = 'io.modelcontextprotocol/';
-const INFO = { name: 'mcp-mesh-lite', version: '0.2.1' };
+const INFO = { name: 'mcp-mesh-lite', version: '0.2.2' };
 const MAX_BYTES = 4 * 1024 * 1024, NAME = /^[A-Za-z0-9_.-]{1,128}$/;
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const rpc = (id, result) => ({ jsonrpc: '2.0', id, result });
@@ -375,8 +376,7 @@ export class Mesh {
             if (typeof args.query !== 'string' || args.query.length > 500)
                 throw new Fault('Invalid query', -32602);
             const limit = bounded(args.limit, 20, 1, 50, 'limit');
-            const words = args.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-            const hits = [...this.catalog.values()].filter(e => words.every(w => (e.tool.name + ' ' + (e.tool.description ?? '')).toLowerCase().includes(w))).slice(0, limit).map(e => ({ ...e.tool, batchAllowed: e.safe }));
+            const hits = rankTools(this.catalog.values(), args.query, limit).map(e => ({ ...e.tool, batchAllowed: e.safe }));
             return textResult({ tools: hits });
         }
         if (name === 'mesh_call')

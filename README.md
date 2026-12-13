@@ -9,7 +9,7 @@ A self-hosted MCP orchestration gateway for workstations, teams and distributed 
 ## What problem does this solve?
 
 - Connect several stdio and HTTP MCP servers through one tool endpoint, without name collisions.
-- Keep a large tool collection manageable with a compact, searchable catalog. Clients discover individual schemas when needed; durable job tools are also advertised when a state directory is configured.
+- Keep a large tool collection manageable with a compact catalog, ranked local search, Chinese/English intent aliases and typo tolerance. Clients discover individual schemas when needed; durable job tools are also advertised when a state directory is configured.
 - Run independent, explicitly allowed read-only queries in a bounded parallel batch. Results retain input order; a failed query does not discard successful ones.
 - Use multiple identical workers on the same machine or different hosts. Read-only work is balanced by current load; unhealthy workers cool down. Ordinary or mutating tools use the primary only. Calls with an uncertain outcome are never automatically replayed.
 - See backend readiness, pending work, and success/failure counters through a protected status endpoint and read-only dashboard.
@@ -120,7 +120,7 @@ See [advanced deployment](docs/advanced.md) and [tenant example](examples/tenant
 
 ## Compatibility and boundaries
 
-| Capability | v0.2.1 |
+| Capability | v0.2.2 |
 |---|---|
 | Downstream stdio and Streamable HTTP | Implemented |
 | Upstream stdio and Streamable HTTP JSON/SSE final results | Implemented |
@@ -147,10 +147,10 @@ For always-on single-VPS and multi-VPS deployments, use the [VPS deployment kit]
 Native execution is the simplest option. An optional Dockerfile includes the demonstration server:
 
 ```sh
-docker build -t mcp-mesh-lite:0.2.1 .
+docker build -t mcp-mesh-lite:0.2.2 .
 # Replace this example value with a long random token.
 docker run --rm -p 127.0.0.1:8765:8765 \
-  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.2.1
+  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.2.2
 ```
 
 The container command binds internally to all interfaces; the host port is published only to loopback. A remote deployment requires HTTPS and an appropriate access policy. See [SECURITY.md](SECURITY.md).
