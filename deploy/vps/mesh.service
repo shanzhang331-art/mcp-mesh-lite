@@ -1,0 +1,21 @@
+[Unit]
+Description=MCP Mesh Lite gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mcpmesh
+Group=mcpmesh
+WorkingDirectory=/opt/mcp-mesh-lite
+EnvironmentFile=/etc/mcp-mesh-lite/gateway.env
+ExecStart=/usr/bin/node /opt/mcp-mesh-lite/src/mesh.mjs --config /etc/mcp-mesh-lite/mesh.json --http --host 127.0.0.1 --port 8765
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target

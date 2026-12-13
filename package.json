@@ -13,7 +13,7 @@
   },
   "scripts": {
     "start": "node src/mesh.mjs",
-    "test": "node --test test/mesh.test.mjs",
+    "test": "node --test test/mesh.test.mjs test/vps.test.mjs",
     "check": "node --check src/mesh.mjs",
     "benchmark": "node examples/benchmark.mjs"
   }

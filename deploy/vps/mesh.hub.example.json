@@ -1,0 +1,31 @@
+{
+  "compact": false,
+  "batchConcurrency": 12,
+  "maxBatch": 24,
+  "groups": [
+    {
+      "name": "workers",
+      "batchAllow": [
+        "demo__echo"
+      ],
+      "replicas": [
+        {
+          "transport": "http",
+          "url": "https://worker-a.example.com/mcp",
+          "protocol": "legacy",
+          "tokenEnv": "WORKER_A_TOKEN",
+          "concurrency": 4,
+          "timeoutMs": 15000
+        },
+        {
+          "transport": "http",
+          "url": "https://worker-b.example.com/mcp",
+          "protocol": "legacy",
+          "tokenEnv": "WORKER_B_TOKEN",
+          "concurrency": 4,
+          "timeoutMs": 15000
+        }
+      ]
+    }
+  ]
+}

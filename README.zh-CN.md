@@ -25,6 +25,10 @@ node src/mesh.mjs --config examples/mesh.json --http
 
 桌面客户端也可直接以 stdio 模式启动网关：`node src/mesh.mjs --config mesh.json`。具体客户端配置示例见英文 README。云端客户端连接个人电脑需要额外的安全 HTTPS 网络入口，不需要为了单机运行购买服务器。
 
+## VPS 部署
+
+支持单台 VPS 多进程和多台 VPS 分布式调度。提供 Docker Compose + Caddy 自动 HTTPS、独立令牌、中心节点与工作节点配置、systemd 服务模板及上线验证脚本。详见 [VPS 部署指南](docs/vps.md)。
+
 ## 版本范围
 
 v0.1.0 支持 MCP 工具聚合、现代/旧版协议的工具子集、限流、批量只读执行、可选读取缓存、等价副本分流及状态查询。暂不支持完整的 Resources、Prompts、Tasks、OAuth、多用户隔离、持久化任务和交互式 MCP Apps。

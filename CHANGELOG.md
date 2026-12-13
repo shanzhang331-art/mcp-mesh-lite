@@ -9,3 +9,9 @@
 - Equivalent-replica load distribution, cooldown and primary-pinned writes.
 - Optional bounded read cache, authenticated status endpoint and read-only dashboard and security defaults.
 - Offline demonstration, automated integration tests, Dockerfile, English/Chinese documentation, and CI workflow.
+
+### VPS deployment kit
+
+- Docker Compose and Caddy HTTPS deployment, non-destructive initialization and private per-node tokens.
+- Single-worker and multi-VPS coordinator configuration examples, native systemd service and endpoint smoke check.
+- Authenticated multi-gateway integration test and container smoke CI workflow.

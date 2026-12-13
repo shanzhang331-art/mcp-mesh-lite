@@ -1,0 +1,36 @@
+services:
+  mesh:
+    build:
+      context: ../..
+    command: ["node", "src/mesh.mjs", "--config", "/app/config/mesh.json", "--http", "--host", "0.0.0.0", "--port", "8765"]
+    env_file:
+      - gateway.env
+    volumes:
+      - ./mesh.json:/app/config/mesh.json:ro
+    init: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8765/status',{headers:{authorization:'Bearer '+process.env.MESH_TOKEN}}).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      MESH_DOMAIN: ${MESH_DOMAIN:?Run init.sh first}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      mesh:
+        condition: service_healthy
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

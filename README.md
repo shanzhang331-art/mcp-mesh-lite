@@ -133,6 +133,8 @@ The gateway is intentionally a tested subset of MCP, not a full protocol conform
 
 ## Deployment
 
+For always-on single-VPS and multi-VPS deployments, use the [VPS deployment kit](docs/vps.md): Docker Compose with automatic HTTPS via Caddy, independent worker credentials, a coordinator example, native systemd unit and an endpoint smoke test.
+
 Native execution is the simplest option. An optional Dockerfile includes the demonstration server:
 
 ```sh

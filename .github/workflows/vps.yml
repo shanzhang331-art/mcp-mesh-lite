@@ -1,0 +1,30 @@
+name: VPS container smoke
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          bash deploy/vps/init.sh mesh.example.com
+          cd deploy/vps
+          docker compose config --quiet
+      - run: docker build -t mesh-ci .
+      - name: Start and smoke-test demo gateway
+        run: |
+          export MESH_TOKEN="$(openssl rand -hex 32)"
+          docker run -d --name mesh-ci -p 127.0.0.1:8765:8765 -e MESH_TOKEN mesh-ci
+          for i in $(seq 1 30); do
+            if curl -fsS -H "Authorization: Bearer $MESH_TOKEN" http://127.0.0.1:8765/status >/dev/null; then break; fi
+            sleep 1
+          done
+          MESH_DEMO_TOOL=demo__echo node deploy/vps/smoke.mjs
+      - if: always()
+        run: docker rm -f mesh-ci || true

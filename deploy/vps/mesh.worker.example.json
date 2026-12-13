@@ -1,0 +1,33 @@
+{
+  "compact": false,
+  "batchConcurrency": 8,
+  "maxBatch": 16,
+  "groups": [
+    {
+      "name": "demo",
+      "batchAllow": [
+        "echo"
+      ],
+      "replicas": [
+        {
+          "transport": "stdio",
+          "command": "node",
+          "args": [
+            "examples/demo-server.mjs",
+            "worker-local-a"
+          ],
+          "concurrency": 2
+        },
+        {
+          "transport": "stdio",
+          "command": "node",
+          "args": [
+            "examples/demo-server.mjs",
+            "worker-local-b"
+          ],
+          "concurrency": 2
+        }
+      ]
+    }
+  ]
+}
