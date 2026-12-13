@@ -1,0 +1,20 @@
+{
+  "name": "mcp-mesh-lite",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first, zero-dependency MCP tool gateway and bounded batch runner",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "mcp-mesh-lite": "src/mesh.mjs"
+  },
+  "scripts": {
+    "start": "node src/mesh.mjs",
+    "test": "node --test test/mesh.test.mjs",
+    "check": "node --check src/mesh.mjs",
+    "benchmark": "node examples/benchmark.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env
+.env.*
+mesh.json
+!examples/mesh.json
+*.log
+coverage/
+.DS_Store

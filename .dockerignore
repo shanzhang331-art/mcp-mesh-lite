@@ -1,0 +1,8 @@
+.git
+node_modules
+.env*
+mesh.json
+*.log
+coverage
+
+!examples/mesh.json
