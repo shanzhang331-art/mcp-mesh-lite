@@ -2,19 +2,19 @@
 
 **One MCP connection. Local tools first. Parallel reads when you need them.**
 
-A zero-runtime-dependency MCP tool gateway for personal agents, workstations, and small self-hosted deployments. Start with one computer; add equivalent workers or remote MCP servers only when needed. No VPS, Docker, database, or paid cloud service is required.
+A self-hosted MCP orchestration gateway for workstations, teams and distributed VPS deployments, using Node.js and its built-in SQLite. Start with one computer; add equivalent workers or remote MCP servers only when needed. No VPS, Docker, external database, or paid cloud service is required.
 
 [中文指南](README.zh-CN.md) · [Configuration](docs/configuration.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
 ## What problem does this solve?
 
 - Connect several stdio and HTTP MCP servers through one tool endpoint, without name collisions.
-- Keep a large tool collection manageable with a compact, searchable catalog. Clients see only three gateway tools in compact mode, and discover individual schemas when needed.
+- Keep a large tool collection manageable with a compact, searchable catalog. Clients discover individual schemas when needed; durable job tools are also advertised when a state directory is configured.
 - Run independent, explicitly allowed read-only queries in a bounded parallel batch. Results retain input order; a failed query does not discard successful ones.
 - Use multiple identical workers on the same machine or different hosts. Read-only work is balanced by current load; unhealthy workers cool down. Ordinary or mutating tools use the primary only. Calls with an uncertain outcome are never automatically replayed.
 - See backend readiness, pending work, and success/failure counters through a protected status endpoint and read-only dashboard.
 
-This project targets individual operators, not a multi-tenant enterprise service mesh. It is a tools-only gateway. It does not bundle external API access or bypass provider limits.
+Version 0.2.0 adds per-tenant backend instances, authenticated access, SQLite-backed durable read jobs, namespaced Resources and Prompts, external OAuth token introspection and an optional constrained Docker worker launcher. See [advanced deployment](docs/advanced.md). All backend configurations remain operator-controlled.
 
 ```mermaid
 flowchart TD
@@ -27,7 +27,7 @@ flowchart TD
     B --> H[Remote HTTPS MCP]
 ```
 
-## Quick start (Node.js 22+)
+## Quick start (Node.js 22.13+)
 
 After downloading or cloning the source, run these commands from the project root:
 
@@ -114,9 +114,13 @@ For real usage, replace `demo` with an MCP service you already use, such as a re
 
 This is an illustrative configuration, not a live endpoint. Use real server URLs and exact tool names. `protocol` is explicitly selected (`legacy` or `modern`); automatic upstream version probing is not enabled. Default cache TTL is zero. Batch permission must be granted by the operator, not by model output or upstream annotations alone.
 
+## Advanced configuration
+
+See [advanced deployment](docs/advanced.md) and [tenant example](examples/tenants.example.json) for access policies, durable jobs, OAuth and isolated worker execution.
+
 ## Compatibility and boundaries
 
-| Capability | v0.1.0 |
+| Capability | v0.2.0 |
 |---|---|
 | Downstream stdio and Streamable HTTP | Implemented |
 | Upstream stdio and Streamable HTTP JSON/SSE final results | Implemented |
@@ -125,11 +129,16 @@ This is an illustrative configuration, not a live endpoint. Use real server URLs
 | Namespaced aggregation, pagination of upstream tool discovery | Implemented |
 | Compact discovery, bounded batches, replica routing | Implemented |
 | Local status JSON/dashboard, opt-in in-memory read cache | Implemented |
-| Resources, prompts, OAuth, multi-round interaction, subscriptions, Tasks, MCP Apps | Out of scope |
+| Resources list/read, Prompts list/get | Implemented subset |
+| Per-tenant tool routing and cache/job isolation | Implemented |
+| External OAuth token introspection and protected-resource metadata | Implemented subset |
+| Durable read-only jobs (custom mesh_job_* tools) | Implemented |
+| Docker sandbox launcher (native worker host) | Available; container runtime verification pending |
+| Resource templates, subscriptions, standard Tasks, MCP Apps, interactive requests | Out of scope |
 | Schema-declared custom HTTP headers (`x-mcp-header`) | Tools with these annotations are excluded |
-| Durable jobs, multi-user isolation, automatic deployment of workers | Out of scope |
+| Automatic provisioning and multi-hub high availability | Out of scope |
 
-The gateway is intentionally a tested subset of MCP, not a full protocol conformance claim. It is not a transparent proxy for arbitrary MCP features. Results that require interactive input cannot be completed by this version. Tool descriptors and content from external servers remain untrusted. All backends must be appropriate for one trusted operator. Use separate gateway instances for separate users and credentials.
+The gateway is intentionally a tested subset of MCP, not a full protocol conformance claim. It is not a transparent proxy for arbitrary MCP features. Results that require interactive input cannot be completed by this version. Tool descriptors and content from external servers remain untrusted. All backends must be appropriate for one trusted operator. Use a tenant configuration for separate access policies and backend instances. For mutually untrusted backend code, run separate OS/container workers.
 
 ## Deployment
 
@@ -138,10 +147,10 @@ For always-on single-VPS and multi-VPS deployments, use the [VPS deployment kit]
 Native execution is the simplest option. An optional Dockerfile includes the demonstration server:
 
 ```sh
-docker build -t mcp-mesh-lite:0.1.0 .
+docker build -t mcp-mesh-lite:0.2.0 .
 # Replace this example value with a long random token.
 docker run --rm -p 127.0.0.1:8765:8765 \
-  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.1.0
+  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.2.0
 ```
 
 The container command binds internally to all interfaces; the host port is published only to loopback. A remote deployment requires HTTPS and an appropriate access policy. See [SECURITY.md](SECURITY.md).

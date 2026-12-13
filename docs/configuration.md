@@ -41,3 +41,7 @@ Each group exposes tools as `group__original`. Very long names get a stable hash
 Use a TLS reverse proxy for remote access, configure the public hostname explicitly, and never expose a plaintext bearer-token endpoint to the Internet. The `/status` endpoint follows the same access policy as `/mcp`. It reports labels and counters, not URLs, arguments, secrets, or results. `/dashboard` serves a static read-only page; live data is fetched through the authenticated `/status` endpoint. The optional token is retained only in the page input and is not stored by the application.
 
 Example token generation: `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Store it securely, not in the repository.
+
+## Advanced configuration
+
+Set `stateDir` to a dedicated writable directory to enable persistent jobs. Use `tenants` instead of top-level `groups` to configure separate authenticated principals; see [advanced deployment](advanced.md). A state directory belongs to exactly one running gateway process. Never share it between concurrent replicas.

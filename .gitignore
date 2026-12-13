@@ -6,3 +6,9 @@ mesh.json
 *.log
 coverage/
 .DS_Store
+
+.mesh-state/
+state/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm

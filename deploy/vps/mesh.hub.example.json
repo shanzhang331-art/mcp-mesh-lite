@@ -27,5 +27,6 @@
         }
       ]
     }
-  ]
+  ],
+  "stateDir": "/app/state"
 }

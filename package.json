@@ -1,20 +1,20 @@
 {
   "name": "mcp-mesh-lite",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
-  "description": "Local-first, zero-dependency MCP tool gateway and bounded batch runner",
+  "description": "Self-hosted MCP orchestration gateway with tenant isolation, persistent jobs and distributed workers",
   "license": "MIT",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "bin": {
     "mcp-mesh-lite": "src/mesh.mjs"
   },
   "scripts": {
     "start": "node src/mesh.mjs",
-    "test": "node --test test/mesh.test.mjs test/vps.test.mjs",
-    "check": "node --check src/mesh.mjs",
+    "test": "node --test test/mesh.test.mjs test/vps.test.mjs test/advanced.test.mjs",
+    "check": "node --check src/mesh.mjs && node --check src/advanced.mjs && node --check src/sandbox.mjs",
     "benchmark": "node examples/benchmark.mjs"
   }
 }

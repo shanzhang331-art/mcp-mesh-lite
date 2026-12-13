@@ -1,0 +1,53 @@
+{
+  "stateDir": ".mesh-state",
+  "tenants": [
+    {
+      "id": "alice",
+      "tokenEnv": "MESH_ALICE_TOKEN",
+      "mesh": {
+        "groups": [
+          {
+            "name": "demo",
+            "batchAllow": [
+              "echo"
+            ],
+            "replicas": [
+              {
+                "transport": "stdio",
+                "command": "node",
+                "args": [
+                  "examples/demo-server.mjs",
+                  "alice"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "bob",
+      "tokenEnv": "MESH_BOB_TOKEN",
+      "mesh": {
+        "groups": [
+          {
+            "name": "demo",
+            "batchAllow": [
+              "echo"
+            ],
+            "replicas": [
+              {
+                "transport": "stdio",
+                "command": "node",
+                "args": [
+                  "examples/demo-server.mjs",
+                  "bob"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

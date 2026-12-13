@@ -18,7 +18,7 @@ The init script generates a separate random bearer token, a local config and a h
 
 Client endpoint: `https://mcp.your-domain.com/mcp`. Set the Authorization header to Bearer plus the value of MESH_TOKEN from the private gateway.env file. Use a client that supports custom bearer headers. Open `/dashboard` for status. Keep gateway.env private; mesh.json should contain environment-variable names, not secret values.
 
-Run the smoke check on the VPS (Node 22+ installed), or in the mesh container with the bundled smoke script mounted separately:
+Run the smoke check on the VPS (Node 22.13+ installed), or in the mesh container with the bundled smoke script mounted separately:
 
 ```sh
 # From deploy/vps. The generated env file is trusted local input.
@@ -49,7 +49,7 @@ Tool names are nested when one Mesh gateway calls another: the worker exposes de
 
 ## 3. Native systemd deployment (optional)
 
-Install Node.js 22+ and ensure the executable path matches mesh.service. Create a dedicated unprivileged system user/group mcpmesh. Copy the source to /opt/mcp-mesh-lite, the config to /etc/mcp-mesh-lite/mesh.json, and the private gateway.env (root-owned, mode 0600) into /etc/mcp-mesh-lite. The system user needs read access to code/config but not to the root-owned environment file. Place the provided unit in /etc/systemd/system/mcp-mesh-lite.service.
+Install Node.js 22.13+ and ensure the executable path matches mesh.service. Create a dedicated unprivileged system user/group mcpmesh. For durable jobs, create /var/lib/mcp-mesh-lite owned by mcpmesh, set stateDir to that path, and add ReadWritePaths=/var/lib/mcp-mesh-lite to the systemd unit. Copy the source to /opt/mcp-mesh-lite, the config to /etc/mcp-mesh-lite/mesh.json, and the private gateway.env (root-owned, mode 0600) into /etc/mcp-mesh-lite. The system user needs read access to code/config but not to the root-owned environment file. Place the provided unit in /etc/systemd/system/mcp-mesh-lite.service.
 
 ```sh
 sudo systemctl daemon-reload
@@ -62,7 +62,7 @@ Use a TLS reverse proxy to 127.0.0.1:8765 and configure MESH_ALLOWED_HOSTS with 
 ## 4. Maintenance
 
 - Check: docker compose ps, docker compose logs --tail=100 mesh, authenticated /status.
-- Upgrade: back up configuration and secrets, review changes, pull the desired commit, then docker compose up -d --build. Preserve Caddy certificate volumes. Roll back by checking out the previous commit and rebuilding.
+- Upgrade: back up configuration and secrets, review changes, pull the desired commit, then docker compose up -d --build. Preserve Caddy certificate volumes and the mesh_state SQLite volume. Roll back by checking out the previous commit and rebuilding.
 - Restart: docker compose restart mesh. Recreate the container after environment changes.
 - Never publish the secret environment files or expose a plaintext bearer endpoint. For separate users, use separate instances and credentials.
 

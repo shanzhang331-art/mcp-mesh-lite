@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — Advanced gateway
+
+- Separate authenticated tenant instances and SQLite job stores.
+- Durable read batches with restart recovery and interrupted-state handling.
+- Namespaced Resources list/read and Prompts list/get.
+- External OAuth token introspection and protected-resource discovery metadata.
+- Optional Docker constrained worker launcher and persistent VPS volume.
+- Advanced integration tests and examples.
+
 ## 0.1.0 — Initial release candidate
 
 - Local stdio and Streamable HTTP tool gateway.

@@ -6,9 +6,10 @@ import { randomUUID, timingSafeEqual, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { buildGateway } from './advanced.mjs';
 const MODERN = '2026-07-28', LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const VERSIONS = [MODERN, ...LEGACY], PREFIX = 'io.modelcontextprotocol/';
-const INFO = { name: 'mcp-mesh-lite', version: '0.1.0' };
+const INFO = { name: 'mcp-mesh-lite', version: '0.2.0' };
 const MAX_BYTES = 4 * 1024 * 1024, NAME = /^[A-Za-z0-9_.-]{1,128}$/;
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const rpc = (id, result) => ({ jsonrpc: '2.0', id, result });
@@ -142,8 +143,9 @@ class Backend {
         if (this.c.protocol === 'modern') {
             headers['mcp-protocol-version'] = MODERN;
             headers['mcp-method'] = message.method;
-            if (message.method === 'tools/call')
+            if (['tools/call','prompts/get'].includes(message.method))
                 headers['mcp-name'] = message.params.name;
+            if (message.method === 'resources/read') headers['mcp-name'] = message.params.uri;
         }
         else if (message.method !== 'initialize') {
             headers['mcp-protocol-version'] = this.version;
@@ -433,9 +435,9 @@ export class Mesh {
             b.close(); }
 }
 const same = (a, b) => { const x = Buffer.from(a ?? ''), y = Buffer.from(b ?? ''); return x.length === y.length && timingSafeEqual(x, y); };
-export function httpServer(mesh, { host = '127.0.0.1', token, allowedHosts = [], allowedOrigins = [] } = {}) {
+export function httpServer(mesh, { host = '127.0.0.1', token, allowedHosts = [], allowedOrigins = [], authorize, metadata } = {}) {
     const local = ['127.0.0.1', 'localhost', '::1'].includes(host);
-    if (!local && !token)
+    if (!local && !token && !authorize)
         throw new Error('Non-loopback bind requires MESH_TOKEN');
     if (token && token.length < 24)
         throw new Error('MESH_TOKEN must contain at least 24 characters');
@@ -463,11 +465,14 @@ export function httpServer(mesh, { host = '127.0.0.1', token, allowedHosts = [],
             return res.end(page);
         } catch { return send(res, 500, {error:'Dashboard unavailable'}); }
     }
-    if (token && !same(req.headers.authorization, 'Bearer ' + token)) {
-        res.setHeader('www-authenticate', 'Bearer');
+    if (metadata && req.method === 'GET' && ['/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'].includes(req.url)) return send(res, 200, metadata);
+    let principal = mesh;
+    if (authorize) { try { principal = await authorize(req.headers.authorization); } catch { principal = null; } }
+    if (!principal || (!authorize && token && !same(req.headers.authorization, 'Bearer ' + token))) {
+        res.setHeader('www-authenticate', metadata ? 'Bearer resource_metadata="' + new URL('/.well-known/oauth-protected-resource/mcp', metadata.resource).href + '"' : 'Bearer');
         return send(res, 401, { error: 'Unauthorized' });
     } if (req.method === 'GET' && req.url === '/status')
-        return send(res, 200, mesh.status()); if (req.url !== '/mcp')
+        return send(res, 200, principal.status()); if (req.url !== '/mcp')
         return send(res, 404, { error: 'Not found' }); if (req.method !== 'POST') {
         res.setHeader('allow', 'POST');
         return send(res, 405, null);
@@ -493,12 +498,12 @@ export function httpServer(mesh, { host = '127.0.0.1', token, allowedHosts = [],
         }
         const v = modernVersion(m?.params);
         if (v !== undefined) {
-            if (req.headers['mcp-protocol-version'] !== v || req.headers['mcp-method'] !== m.method || (m.method === 'tools/call' && req.headers['mcp-name'] !== m.params.name))
+            if (req.headers['mcp-protocol-version'] !== v || req.headers['mcp-method'] !== m.method || (['tools/call','prompts/get'].includes(m.method) && req.headers['mcp-name'] !== m.params.name) || (m.method === 'resources/read' && req.headers['mcp-name'] !== m.params.uri))
                 return send(res, 400, err(m.id ?? null, -32020, 'Header mismatch'));
         }
         else if (req.headers['mcp-protocol-version'] === MODERN)
             return send(res, 400, err(m?.id ?? null, -32020, 'Missing modern metadata'));
-        const answer = await mesh.handle(m);
+        const answer = await principal.handle(m);
         if (answer === null)
             return send(res, 202, null);
         return send(res, v !== undefined && answer.error?.code === -32601 ? 404 : v !== undefined && answer.error?.code === -32022 ? 400 : 200, answer);
@@ -516,12 +521,13 @@ export function httpServer(mesh, { host = '127.0.0.1', token, allowedHosts = [],
 async function main() { const argv = process.argv.slice(2); const opt = (key, fallback) => { const i = argv.indexOf(key); return i < 0 ? fallback : argv[i + 1]; }; if (argv.includes('--help')) {
     console.log('Usage: node src/mesh.mjs --config FILE [--http --host 127.0.0.1 --port 8765]\nDefault transport: stdio. Set MESH_TOKEN for HTTP authentication.');
     return;
-} const config = JSON.parse(await readFile(opt('--config', 'mesh.json'), 'utf8')); const mesh = new Mesh(config); let server; const stop = () => { mesh.close(); server?.close(); }; process.once('SIGINT', () => { stop(); process.exit(0); }); process.once('SIGTERM', () => { stop(); process.exit(0); }); if (argv.includes('--http')) {
+} const config = JSON.parse(await readFile(opt('--config', 'mesh.json'), 'utf8')); const gateway = await buildGateway(config, Mesh); const mesh = gateway.mesh; let server; const stop = () => { mesh.close(); server?.close(); }; process.once('SIGINT', () => { stop(); process.exit(0); }); process.once('SIGTERM', () => { stop(); process.exit(0); }); if (argv.includes('--http')) {
     const host = opt('--host', '127.0.0.1'), port = Number(opt('--port', '8765'));
-    server = httpServer(mesh, { host, token: process.env.MESH_TOKEN, allowedHosts: (process.env.MESH_ALLOWED_HOSTS ?? '').split(',').filter(Boolean), allowedOrigins: (process.env.MESH_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean) });
+    server = httpServer(mesh, { host, token: process.env.MESH_TOKEN, allowedHosts: (process.env.MESH_ALLOWED_HOSTS ?? '').split(',').filter(Boolean), allowedOrigins: (process.env.MESH_ALLOWED_ORIGINS ?? '').split(',').filter(Boolean), ...gateway.httpOptions });
     server.listen(port, host, () => console.error(`MCP Mesh Lite listening on ${host}:${port}`));
 }
 else {
+    if (gateway.httpOptions.authorize) { mesh.close(); throw new Error('Tenant configuration requires --http'); }
     const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
     let inflight = 0;
     rl.on('line', async (line) => { if (Buffer.byteLength(line) > MAX_BYTES) {

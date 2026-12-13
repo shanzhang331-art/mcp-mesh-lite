@@ -7,6 +7,7 @@ services:
       - gateway.env
     volumes:
       - ./mesh.json:/app/config/mesh.json:ro
+      - mesh_state:/app/state
     init: true
     restart: unless-stopped
     cap_drop: [ALL]
@@ -32,5 +33,6 @@ services:
         condition: service_healthy
     restart: unless-stopped
 volumes:
+  mesh_state:
   caddy_data:
   caddy_config:

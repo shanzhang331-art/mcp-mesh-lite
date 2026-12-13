@@ -6,3 +6,9 @@ mesh.json
 coverage
 
 !examples/mesh.json
+
+**/gateway.env
+**/.env*
+**/.mesh-state
+**/state
+**/*.sqlite*

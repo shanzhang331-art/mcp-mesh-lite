@@ -1,6 +1,6 @@
 # MCP Mesh Lite
 
-一个面向个人开发者、小团队和自托管用户的轻量 MCP 工具网关。只需要一台电脑和 Node.js 22+，无需购买 VPS、数据库或云服务。
+面向个人开发者、团队及分布式 VPS 的自托管 MCP 调度网关。使用 Node.js 22.13+ 内置 SQLite，无需独立数据库服务。
 
 ## 使用场景
 
@@ -31,7 +31,7 @@ node src/mesh.mjs --config examples/mesh.json --http
 
 ## 版本范围
 
-v0.1.0 支持 MCP 工具聚合、现代/旧版协议的工具子集、限流、批量只读执行、可选读取缓存、等价副本分流及状态查询。暂不支持完整的 Resources、Prompts、Tasks、OAuth、多用户隔离、持久化任务和交互式 MCP Apps。
+v0.2.0 在原有分布式调度基础上增加租户独立工具目录、缓存与任务数据库，SQLite 持久化只读任务，Resources 列表/读取、Prompts 列表/获取，外部 OAuth 令牌内省与元数据，以及可选 Docker 约束执行器。详见[高阶部署](docs/advanced.md)。标准 Tasks、MCP Apps、资源模板和交互式请求仍未覆盖。
 
 当前自动化测试基于本地真实子进程和 HTTP 测试服务。安全部署方式详见 [SECURITY.md](SECURITY.md)，配置详见 [configuration.md](docs/configuration.md)。
 
