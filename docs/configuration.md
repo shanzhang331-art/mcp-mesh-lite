@@ -48,4 +48,4 @@ Set `stateDir` to a dedicated writable directory to enable persistent jobs. Use 
 
 ## Search
 
-`mesh_search` ranks name, title, description and input property matches; it supports a small local Chinese/English intent dictionary, case/camel-case normalization, and one-edit English name typo tolerance. Empty queries return deterministic alphabetical results. Full-term matches receive an additional ranking bonus. No embeddings, remote APIs or model tokens are used by this search.
+`mesh_search` ranks name, title, description and input property matches; it supports a small local Chinese/English intent dictionary, case/camel-case and acronym-boundary normalization, and one-edit English name typo tolerance. Empty queries return deterministic alphabetical results. Full-term matches receive an additional ranking bonus. No embeddings, remote APIs or model tokens are used by this search.

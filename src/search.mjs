@@ -1,5 +1,5 @@
 // Deterministic local relevance ranking; no external model or data transfer.
-const normalize=s=>String(s??'').normalize('NFKC').replace(/([a-z0-9])([A-Z])/g,'$1 $2').toLowerCase();
+const normalize=s=>String(s??'').normalize('NFKC').replace(/([A-Z])([A-Z][a-z])/g,'$1 $2').replace(/([a-z0-9])([A-Z])/g,'$1 $2').toLowerCase();
 const words=s=>normalize(s).match(/[\p{L}\p{N}]+/gu)??[];
 const aliases=[
  ['search','find','lookup','query','搜索','查找','查询','检索'],
@@ -21,7 +21,7 @@ const aliases=[
 function fuzzy(a,b){
  if(a.length<4||b.length<4||a.length>40||b.length>40||Math.abs(a.length-b.length)>1||!/^[a-z0-9]+$/.test(a+b))return false;
  if(a.length===b.length){const diff=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff.push(i);return diff.length===1||(diff.length===2&&diff[1]===diff[0]+1&&a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]]);}
- if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,miss=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++miss>1)return false;j++;}}return true;
+ if(a.length>b.length)[a,b]=[b,a];let i=0,j=0,miss=0;while(i<a.length&&j<b.length){if(a[i]===b[j]){i++;j++;}else{if(++miss>1)return false;j++;}}return miss+(b.length-j)<=1;
 }
 function queryTerms(query){
  const out=new Set();

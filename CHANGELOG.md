@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Correct one-edit typo matching when a skipped character and a trailing character would otherwise count as one edit; recognize acronym boundaries in tool names.
+
 ## 0.2.2 — Ranked local tool discovery
 
 - Rank matching tool names, titles, descriptions and schema properties.

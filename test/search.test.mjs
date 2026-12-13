@@ -14,3 +14,6 @@ test('Chinese alias and concatenated intent',()=>{assert.equal(names('查询天�
 test('one-edit typo and camel-case names',()=>assert.equal(names('waether')[0],'forecast__getWeather'));
 test('unknown query and deterministic ties',()=>{assert.deepEqual(names('quantumchromodynamics'),[]);assert.deepEqual(names(''),items.map(x=>x.tool.name).sort());});
 test('limit, schema properties and exact name',()=>{assert.equal(rankTools(items,'map',1).length,1);assert.equal(names('city')[0],'forecast__getWeather');assert.equal(names('maps__place')[0],'maps__place');});
+
+test('typo tolerance rejects two edits including trailing insertion',()=>{const entries=[{tool:{name:'abcd'}}];assert.equal(rankTools(entries,'abxcd').length,1);assert.equal(rankTools(entries,'abxdz').length,0);assert.equal(rankTools([{tool:{name:'abcde'}}],'abce').length,1);assert.equal(rankTools([{tool:{name:'abcde'}}],'abxd').length,0);});
+test('acronym boundaries support exact token discovery',()=>{const entries=[{tool:{name:'fetchHTTPStatus'}},{tool:{name:'status_archive'}}];assert.equal(rankTools(entries,'http status')[0].tool.name,'fetchHTTPStatus');});
