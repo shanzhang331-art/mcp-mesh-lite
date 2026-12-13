@@ -31,8 +31,8 @@ node src/mesh.mjs --config examples/mesh.json --http
 
 ## 版本范围
 
-v0.2.0 在原有分布式调度基础上增加租户独立工具目录、缓存与任务数据库，SQLite 持久化只读任务，Resources 列表/读取、Prompts 列表/获取，外部 OAuth 令牌内省与元数据，以及可选 Docker 约束执行器。详见[高阶部署](docs/advanced.md)。标准 Tasks、MCP Apps、资源模板和交互式请求仍未覆盖。
+v0.2.1 在原有分布式调度基础上增加租户独立工具目录、缓存与任务数据库，SQLite 持久化只读任务，Resources 列表/读取、Prompts 列表/获取，外部 OAuth 令牌内省与元数据，以及可选 Docker 约束执行器。详见[高阶部署](docs/advanced.md)。标准 Tasks、MCP Apps、资源模板和交互式请求仍未覆盖。
 
-当前自动化测试基于本地真实子进程和 HTTP 测试服务。安全部署方式详见 [SECURITY.md](SECURITY.md)，配置详见 [configuration.md](docs/configuration.md)。
+已完成 Linux 云主机上的 Docker、HTTPS、SQLite 重启恢复、真实 Keycloak OAuth 及官方 MCP SDK 互操作验证。详见[运行验证报告](docs/verification.md)。安全部署方式详见 [SECURITY.md](SECURITY.md)，配置详见 [configuration.md](docs/configuration.md)。
 
 许可证：MIT。

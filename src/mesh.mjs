@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 import { buildGateway } from './advanced.mjs';
 const MODERN = '2026-07-28', LEGACY = ['2025-11-25', '2025-06-18', '2025-03-26'];
 const VERSIONS = [MODERN, ...LEGACY], PREFIX = 'io.modelcontextprotocol/';
-const INFO = { name: 'mcp-mesh-lite', version: '0.2.0' };
+const INFO = { name: 'mcp-mesh-lite', version: '0.2.1' };
 const MAX_BYTES = 4 * 1024 * 1024, NAME = /^[A-Za-z0-9_.-]{1,128}$/;
 const obj = x => x !== null && typeof x === 'object' && !Array.isArray(x);
 const rpc = (id, result) => ({ jsonrpc: '2.0', id, result });
@@ -77,7 +77,7 @@ function parseConfig(c) {
 }
 function envFor(r) { const keys = ['PATH', 'Path', 'HOME', 'USERPROFILE', 'SYSTEMROOT', 'SystemRoot', 'COMSPEC', 'TEMP', 'TMP', 'TMPDIR', 'LANG', 'LC_ALL', 'PATHEXT', ...(r.passEnv ?? [])]; return Object.fromEntries(keys.filter(k => process.env[k] !== undefined).map(k => [k, process.env[k]])); }
 class Backend {
-    constructor(conf, label) { this.c = conf; this.label = label; this.pending = new Map(); this.active = 0; this.queue = []; this.session = null; this.version = LEGACY[0]; this.ready = false; this.starting = null; this.failedUntil = 0; this.successes = 0; this.failures = 0; this.tools = new Map(); }
+    constructor(conf, label) { this.c = conf; this.label = label; this.pending = new Map(); this.active = 0; this.queue = []; this.session = null; this.version = LEGACY[0]; this.capabilities = {}; this.ready = false; this.starting = null; this.failedUntil = 0; this.successes = 0; this.failures = 0; this.tools = new Map(); }
     async slot(fn) { if (this.active >= this.c.concurrency) {
         if (this.queue.length >= 64)
             throw new Fault('Backend queue full');
@@ -215,8 +215,10 @@ class Backend {
         throw new Fault('Upstream transport failed; outcome unknown');
     } if (notification)
         return; if (!obj(result) || result.id !== msg.id || result.jsonrpc !== '2.0')
-        throw new Fault('Invalid upstream response'); if (result.error)
-        throw new Fault('Upstream RPC error ' + (Number.isInteger(result.error.code) ? result.error.code : 'unknown')); if (!obj(result.result))
+        throw new Fault('Invalid upstream response'); if (result.error) {
+        const fault = new Fault('Upstream RPC error ' + (Number.isInteger(result.error.code) ? result.error.code : 'unknown'));
+        fault.upstreamCode = result.error.code; throw fault;
+    } if (!obj(result.result))
         throw new Fault('Invalid upstream result'); if (['input_required', 'inputRequired'].includes(result.result.resultType))
         throw new Fault('Interactive upstream tools unsupported'); return result.result; }
     async ensure() { if (this.ready)
@@ -230,21 +232,27 @@ class Backend {
         if (!LEGACY.includes(r.protocolVersion))
             throw new Fault('Unsupported legacy version');
         this.version = r.protocolVersion;
+        this.capabilities = obj(r.capabilities) ? r.capabilities : {};
         await this.raw('notifications/initialized', {}, true);
     }
     else {
         const r = await this.raw('server/discover');
         if (!r.supportedVersions?.includes(MODERN))
             throw new Fault('Unsupported modern version');
+        this.capabilities = obj(r.capabilities) ? r.capabilities : {};
     } this.ready = true; })().catch(e => { this.ready = false; this.kill(); throw e; }).finally(() => this.starting = null); return this.starting; }
-    async request(method, params) { return this.slot(async () => { try {
+    async request(method, params) { return this.slot(async () => {
+    const optional = method === 'resources/list' ? 'resources' : method === 'prompts/list' ? 'prompts' : null;
+    try {
         await this.ensure();
+        if (optional && !Object.hasOwn(this.capabilities, optional)) return {[optional]: []};
         const r = await this.raw(method, params);
         this.successes++;
         this.failedUntil = 0;
         return r;
     }
     catch (e) {
+        if (optional && e.upstreamCode === -32601) return {[optional]: []};
         this.failures++;
         this.failedUntil = Date.now() + 5000;
         throw e;

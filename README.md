@@ -120,7 +120,7 @@ See [advanced deployment](docs/advanced.md) and [tenant example](examples/tenant
 
 ## Compatibility and boundaries
 
-| Capability | v0.2.0 |
+| Capability | v0.2.1 |
 |---|---|
 | Downstream stdio and Streamable HTTP | Implemented |
 | Upstream stdio and Streamable HTTP JSON/SSE final results | Implemented |
@@ -133,7 +133,7 @@ See [advanced deployment](docs/advanced.md) and [tenant example](examples/tenant
 | Per-tenant tool routing and cache/job isolation | Implemented |
 | External OAuth token introspection and protected-resource metadata | Implemented subset |
 | Durable read-only jobs (custom mesh_job_* tools) | Implemented |
-| Docker sandbox launcher (native worker host) | Available; container runtime verification pending |
+| Docker sandbox launcher (native worker host) | Runtime restrictions verified on Docker 29.8.2 |
 | Resource templates, subscriptions, standard Tasks, MCP Apps, interactive requests | Out of scope |
 | Schema-declared custom HTTP headers (`x-mcp-header`) | Tools with these annotations are excluded |
 | Automatic provisioning and multi-hub high availability | Out of scope |
@@ -147,13 +147,17 @@ For always-on single-VPS and multi-VPS deployments, use the [VPS deployment kit]
 Native execution is the simplest option. An optional Dockerfile includes the demonstration server:
 
 ```sh
-docker build -t mcp-mesh-lite:0.2.0 .
+docker build -t mcp-mesh-lite:0.2.1 .
 # Replace this example value with a long random token.
 docker run --rm -p 127.0.0.1:8765:8765 \
-  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.2.0
+  -e MESH_TOKEN='replace-with-a-long-random-secret' mcp-mesh-lite:0.2.1
 ```
 
 The container command binds internally to all interfaces; the host port is published only to loopback. A remote deployment requires HTTPS and an appropriate access policy. See [SECURITY.md](SECURITY.md).
+
+## Verification
+
+See the [runtime verification report](docs/verification.md) for Docker, TLS, SQLite restart persistence, Keycloak OAuth, official MCP SDK interoperability, replica failure tests and the optional-catalog regression fix.
 
 ## Development
 

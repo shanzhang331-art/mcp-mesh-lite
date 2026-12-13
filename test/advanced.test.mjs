@@ -71,3 +71,23 @@ test('resource and prompt routes are namespaced and unknown identifiers denied',
  assert.equal((await g.mesh.handle(rpc('prompts/list'))).result.prompts[0].name,'demo__welcome');
  assert.equal((await g.mesh.handle(rpc('prompts/get',{name:'demo__welcome'}))).result.messages[0].content.text,'hello');
 });
+
+for (const protocol of ['legacy','modern']) {
+ test('optional catalogs do not cool down tools-only '+protocol+' backend',async t=>{
+  const cfg=config('demo');cfg.groups[0].replicas[0].protocol=protocol;
+  const g=await buildGateway(cfg,Mesh);t.after(()=>g.mesh.close());
+  assert.equal(data(await g.mesh.handle(call('demo__echo',{message:'before'}))).message,'before');
+  assert.deepEqual((await g.mesh.handle(rpc('resources/list'))).result.resources,[]);
+  assert.deepEqual((await g.mesh.handle(rpc('prompts/list'))).result.prompts,[]);
+  assert.equal(data(await g.mesh.handle(call('demo__echo',{message:'after'}))).message,'after');
+  assert.equal(g.mesh.status().groups[0].replicas[0].coolingDown,false);
+ });
+}
+test('advertised but unsupported optional catalog does not cool down backend',async t=>{
+ const fixture=`const rl=require('node:readline').createInterface({input:process.stdin});rl.on('line',l=>{const m=JSON.parse(l);if(!Object.hasOwn(m,'id'))return;let result;if(m.method==='initialize')result={protocolVersion:m.params.protocolVersion,capabilities:{tools:{},resources:{}},serverInfo:{name:'broken-optional',version:'1'}};else if(m.method==='tools/list')result={tools:[{name:'echo',inputSchema:{type:'object'}}]};else if(m.method==='tools/call')result={content:[{type:'text',text:'ok'}]};const r=result?{jsonrpc:'2.0',id:m.id,result}:{jsonrpc:'2.0',id:m.id,error:{code:-32601,message:'not found'}};console.log(JSON.stringify(r));});`;
+ const cfg={groups:[{name:'demo',batchAllow:['echo'],replicas:[{transport:'stdio',command:process.execPath,args:['-e',fixture]}]}]};
+ const g=await buildGateway(cfg,Mesh);t.after(()=>g.mesh.close());
+ assert.deepEqual((await g.mesh.handle(rpc('resources/list'))).result.resources,[]);
+ const r=await g.mesh.handle(call('demo__echo'));assert.equal(r.result.content[0].text,'ok');
+ assert.equal(g.mesh.status().groups[0].replicas[0].coolingDown,false);
+});

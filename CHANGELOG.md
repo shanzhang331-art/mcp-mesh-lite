@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 — Runtime validation and optional capability routing fix
+
+- Skip unsupported resource/prompt catalog requests based on negotiated upstream capabilities.
+- Treat optional catalog method-not-found responses as empty catalogs without cooling down healthy tool backends.
+- Add three regression tests and record real Docker, Keycloak, official SDK and TLS worker validation.
+
 ## 0.2.0 — Advanced gateway
 
 - Separate authenticated tenant instances and SQLite job stores.

@@ -72,4 +72,4 @@ Use a TLS reverse proxy to 127.0.0.1:8765 and configure MESH_ALLOWED_HOSTS with 
 
 多台 VPS：每台工作机独立部署上述栈，中心机使用 mesh.hub.example.json 模板，将各工作机 HTTPS 地址和各自令牌填入中心机配置。客户端仅连接中心机。可并行的只读工具显式列入 batchAllow；普通调用固定主节点。详见上方英文步骤。
 
-Validation: the multi-worker integration test uses two independently authenticated loopback HTTP gateway instances and real child processes. The repository also includes Docker build/smoke CI; actual public DNS, certificate issuance and VPS firewall configuration must be verified on the target host.
+Validation: the Compose stack and two independently authenticated TLS-protected worker containers passed runtime checks on a Linux cloud host using a temporary local CA. See [verification.md](verification.md). Public DNS, public ACME certificate issuance, firewall configuration and inter-VPS network paths remain deployment-specific.
